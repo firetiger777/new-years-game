@@ -602,7 +602,7 @@ function Final({ room, me }: P) {
                 <tr><td>Guessing</td>{TEAMS.map((t) => <td key={t}>{round(teamRoundOne(room, t))}</td>)}</tr>
                 {room.settings.cats.map((x, i) => <tr key={x.id}><td className="muted">{category(x.id)?.name}</td>{TEAMS.map((t) => <td key={t} className="muted">+{catScore(room, t, i).total}</td>)}</tr>)}
                 <tr><td>Trivia out of 100</td>{TEAMS.map((t) => <td key={t}>{round(teamTrivia(room, t))}</td>)}</tr>
-                <tr><td>Total</td>{TEAMS.map((t) => <td key={t}>{total(t)}</td>)}</tr>
+                <tr className="total"><td>Total</td>{TEAMS.map((t) => <td key={t}>{total(t)}</td>)}</tr>
               </tbody>
             </table>
           </div>

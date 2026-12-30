@@ -103,8 +103,8 @@ button.card { width: 100%; }
 .good { color: var(--green); } .bad { color: #C0182C; }
 .meta span { display: inline-flex; align-items: center; gap: 5px; }
 
-.pager { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.dot { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); font-weight: 900; font-size: 14px; color: var(--dim); display: grid; place-items: center; padding: 0; }
+.pager { display: flex; justify-content: center; gap: 5px; }
+.dot { flex: 1 1 0; max-width: 36px; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--line); background: var(--card); font-weight: 900; font-size: 14px; color: var(--dim); display: grid; place-items: center; padding: 0; }
 .dot.done { background: var(--midnight); border-color: var(--midnight); color: #fff; }
 .dot.bolt { background: var(--gold); border-color: var(--gold); color: var(--ink); }
 .dot.on { outline: 3px solid var(--ink); outline-offset: 2px; }
@@ -130,7 +130,8 @@ button.card { width: 100%; }
 table { width: 100%; border-collapse: collapse; font-weight: 700; font-variant-numeric: tabular-nums; }
 td, th { padding: 9px 4px; text-align: center; border-bottom: 1.5px solid var(--line); }
 th:first-child, td:first-child { text-align: left; }
-tr:last-child td { border: 0; font-size: 21px; font-weight: 900; }
+tr:last-child td { border: 0; }
+.total td { font-size: 21px; font-weight: 900; }
 
 .confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
 .confetti i { position: absolute; top: -20px; height: 14px; border-radius: 2px; animation: fall 3s linear 3 both; }
@@ -139,6 +140,6 @@ tr:last-child td { border: 0; font-size: 21px; font-weight: 900; }
 @keyframes float { from { transform: translateY(-6px) rotate(-5deg); } to { transform: translateY(6px) rotate(-3deg); } }
 @keyframes up { from { transform: translateY(60px); opacity: 0; } }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }
-@media (max-width: 370px) { .title { font-size: 27px; } .dot { width: 32px; height: 32px; } .menu h1 { font-size: 38px; } }
+@media (max-width: 370px) { .title { font-size: 27px; } .menu h1 { font-size: 38px; } }
 @media (max-height: 700px) { .foot { gap: 8px; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); } .foot .btn { min-height: 46px; font-size: 16px; } .foot .btn.small { min-height: 42px; } .body { gap: 12px; } .option { min-height: 52px; padding: 8px 12px; font-size: 16px; } .stage { min-height: 200px; } .art { width: 210px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .confetti { display: none; } }
