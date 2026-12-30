@@ -273,11 +273,12 @@ function Answer({ room, me }: P) {
         <Pager count={n} index={i} onChange={setI} state={(k) => ({ done: filled(k) })} />
         <label className="stack" style={{ marginTop: 6 }}>
           <span className="title">{prompt.text}</span>
-          <textarea key={i} className="input" rows={3} maxLength={ANSWER_MAX} placeholder={prompt.placeholder} value={draft[q(i)] ?? ''} enterKeyHint={i < n - 1 ? 'next' : 'done'}
+          <span className="examples">Like: {prompt.examples.join(', ')}</span>
+          <textarea key={i} className="input" rows={3} maxLength={ANSWER_MAX} placeholder="Your answer" value={draft[q(i)] ?? ''} enterKeyHint={i < n - 1 ? 'next' : 'done'}
             onChange={(e) => set(e.target.value.replace(/\n/g, ' '))}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (i < n - 1) setI(i + 1); } }} />
         </label>
-        <p className="muted">Everyone will try to guess who wrote this, so don't sign it.</p>
+        <p className="muted">Everyone will guess who wrote this. Details help, but don't sign it.</p>
       </main>
       <Foot>
         <div className="row">
