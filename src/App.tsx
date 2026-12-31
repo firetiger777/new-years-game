@@ -157,11 +157,12 @@ function Top({ room, me }: P) {
   const [how, setHow] = useState(false);
   const closes = room.phase === 'lobby' && room.hostId === me;
   const team = room.teams[me];
+  const captain = !!team && !solo(room) && room.captains[team] === me && room.phase !== 'final';
   return (
     <header className="top">
       <button type="button" className="round" aria-label="Leave game" onClick={() => setAsk(true)}><Icon name="x" size={16} /></button>
       <span className="mid" style={team && !solo(room) ? { color: team === 'red' ? '#C0182C' : '#0A66D6' } : undefined}>
-        {team && !solo(room) ? `${TEAM[team].name} team` : room.phase === 'lobby' ? `${room.order.length} of ${MAX_PLAYERS} players` : ''}
+        {team && !solo(room) ? <>{captain && <Icon name="crown" size={15} />} {TEAM[team].name} team{captain && ' captain'}</> : room.phase === 'lobby' ? `${room.order.length} of ${MAX_PLAYERS} players` : ''}
       </span>
       <span className="pill" aria-label={`Room code ${room.code}`}>{room.code}</span>
       <button type="button" className="round" aria-label="How to play" onClick={() => setHow(true)}><b>?</b></button>
@@ -276,12 +277,13 @@ function Answer({ room, me }: P) {
         <Pager count={n} index={i} onChange={setI} state={(k) => ({ done: filled(k) })} />
         <label className="stack" style={{ marginTop: 6 }}>
           <span className="title">{prompt.text}</span>
-          <span className="examples">Like: {prompt.examples.join(', ')}</span>
-          <textarea key={i} className="input" rows={3} maxLength={ANSWER_MAX} placeholder="Your answer" value={draft[q(i)] ?? ''} enterKeyHint={i < n - 1 ? 'next' : 'done'}
+          <span className="tip"><b>How to write it</b>{prompt.tip}</span>
+          <span className="examples">Like: {prompt.examples.map((x) => `“${x}”`).join(' or ')}</span>
+          <textarea className="input" rows={3} maxLength={ANSWER_MAX} placeholder="Your answer" value={draft[q(i)] ?? ''} enterKeyHint={i < n - 1 ? 'next' : 'done'}
             onChange={(e) => set(e.target.value.replace(/\n/g, ' '))}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (i < n - 1) setI(i + 1); } }} />
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (i < n - 1) setI(i + 1); else e.currentTarget.blur(); } }} />
         </label>
-        <p className="muted">Everyone will guess who wrote this. Details help, but don't sign it.</p>
+        <p className="muted aside">Everyone will guess who wrote this, so match the style above and don't sign it.</p>
       </main>
       <Foot>
         <div className="row">
@@ -429,6 +431,10 @@ function RoundOne({ room, me }: P) {
 
 /* ---------- Round 2 ---------- */
 
+function CaptainCard({ title, children }: { title: string; children?: ReactNode }) {
+  return <div className="captain"><Icon name="crown" size={children ? 28 : 20} /><div><b>{title}</b>{children && <p>{children}</p>}</div></div>;
+}
+
 function Teams({ room, me }: P) {
   const mine = amHost({ room, me });
   return (
@@ -436,6 +442,7 @@ function Teams({ room, me }: P) {
       <main className="body">
         <p className="kicker center">Round 2: trivia</p>
         <h1 className="title center">Meet the teams</h1>
+        {TEAMS.map((t) => room.captains[t] === me && <CaptainCard key={t} title={`You're the ${TEAM[t].name} team captain!`}>Your picks are your team's answers. Only you can Supercharge and submit.</CaptainCard>)}
         <div className="row" style={{ alignItems: 'stretch' }}>
           {TEAMS.map((t) => (
             <section key={t} className="team" style={teamVars(t)}>
@@ -464,6 +471,7 @@ function Teams({ room, me }: P) {
 
 function Trivia({ room, me }: P) {
   const [i, setI] = useState(0);
+  const [remind, setRemind] = useState(false);
   const cat = room.catIndex, k = c(cat);
   const info = category(room.settings.cats[cat].id);
   const team = room.teams[me];
@@ -478,12 +486,14 @@ function Trivia({ room, me }: P) {
   const picks = room.picks[k]?.[q(i)] ?? {};
   const capName = nameOf(room, captain);
   const capAway = !!captain && !room.presence[captain];
+  const submit = () => { setRemind(false); dispatch({ type: 'SUBMIT', id: me, cat }); };
   return (
     <>
       <main className="body" style={teamVars(team)}>
         <p className="kicker center">Category {cat + 1} of {room.settings.cats.length}: {info.name}</p>
         {locked ? <p className="banner" role="status">Submitted. Waiting for {TEAM[rival].name} to finish.</p>
           : rivalIn && <p className="banner" role="status">{TEAM[rival].name} submitted first and gets +{SPEED}. Take your time.</p>}
+        {isCap && !alone && !locked && <CaptainCard title="You're the team captain!" />}
         <Pager count={n} index={i} onChange={setI} state={(x) => ({ done: finals[q(x)] != null, bolt: boost === x })} />
         <h1 className="big" style={{ minHeight: 58 }}>{item.q}</h1>
         <div className="stack">
@@ -518,12 +528,19 @@ function Trivia({ room, me }: P) {
             {!missing.length && boost == null && <p className="hint">You haven't used your Supercharge yet.</p>}
             {missing.length
               ? <Button kind="ghost" onClick={() => setI(missing[0])}>{missing.length === 1 ? '1 question left' : `${missing.length} questions left`}</Button>
-              : <Button onClick={() => dispatch({ type: 'SUBMIT', id: me, cat })}>Submit all {n} answers</Button>}
+              : <Button onClick={() => (boost == null ? setRemind(true) : submit())}>Submit all {n} answers</Button>}
           </>
         ) : capAway
           ? <Button kind="gold" onClick={() => dispatch({ type: 'CAPTAIN', id: me })}>{capName} is offline. Take over as captain</Button>
           : <p className="hint">{capName} is captain and submits for the team</p>)}
       </Foot>
+      {remind && isCap && !locked && (
+        <Sheet title="Forgot your Supercharge?" onClose={() => setRemind(false)}>
+          <p className="muted">It doubles the points on one question if you get it right. You get one per category, and it doesn't carry over.</p>
+          <Button kind="gold" onClick={() => setRemind(false)}><Icon name="bolt" />Go back and use it</Button>
+          <Button kind="white" onClick={submit}>Submit without it</Button>
+        </Sheet>
+      )}
     </>
   );
 }

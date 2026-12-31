@@ -1,4 +1,4 @@
-// Plays whole games in Chrome against the live database: node test/e2e.mjs four|twelve|solo <url> <screenshot dir>
+// Plays whole games in Chrome against the live database: node test/e2e.mjs four|twelve|solo|keyboard <url> <screenshot dir>
 import { chromium } from 'playwright-core';
 import { initializeApp } from 'firebase/app';
 import { getDatabase, get, ref, remove, runTransaction, serverTimestamp, set, goOffline } from 'firebase/database';
@@ -47,13 +47,13 @@ async function answerAll(p, who) {
   }
   await tap(p, 'Submit my answers');
 }
-async function captainPlays(p, r, team, wrong) {
+async function captainPlays(p, r, team, wrong, boost = true) {
   const cat = r.catIndex, key = r.settings.cats[cat].key;
   for (let i = 0; i < key.length; i++) {
     await p.getByRole('button', { name: new RegExp(`^Question ${i + 1}\\b`) }).click();
     await p.locator('.option').nth(wrong ? (key[i] + 1) % 4 : key[i]).click();
     await until('pick saved', (x) => x.finals[g.c(cat)]?.[team]?.[g.q(i)] != null);
-    if (i === 0) await tap(p, /Supercharge this question/);
+    if (i === 0 && boost) await tap(p, /Supercharge this question/);
   }
 }
 
@@ -109,15 +109,25 @@ try {
         const m = await until('mate pick', (x) => Object.keys(x.picks.c0?.q0 ?? {}).length === 1);
         check(!m.finals.c0, 'a teammate tap does not set the answer');
         check(!(await mate.getByRole('button', { name: /Supercharge|Submit/ }).count()), 'teammates have no Supercharge or Submit');
+        await cap('red').getByText("You're the team captain!").waitFor();
+        check(!(await mate.getByText("You're the team captain!").count()), 'only the captain sees the captain card');
       }
       await captainPlays(cap('red'), r, 'red', false);
       if (cat === 0) await snap(cap('red'), '08-trivia-captain');
       await tap(cap('red'), /^Submit all/);
       await cap('blue').getByText('Red submitted first').waitFor();
       check((await room()).phase === 'trivia', 'no reveal until both teams submit');
-      await captainPlays(cap('blue'), r, 'blue', cat % 2 === 0);
+      await captainPlays(cap('blue'), r, 'blue', cat % 2 === 0, cat !== 1);
       if (cat === 0) await snap(cap('blue'), '09-trivia-blue');
       await tap(cap('blue'), /^Submit all/);
+      if (cat === 1) {
+        await cap('blue').getByText('Forgot your Supercharge?').waitFor();
+        await snap(cap('blue'), '09-supercharge-reminder');
+        check((await room()).phase === 'trivia', 'submitting without a Supercharge asks first');
+        await tap(cap('blue'), 'Go back and use it');
+        await tap(cap('blue'), /^Submit all/);
+        await tap(cap('blue'), 'Submit without it');
+      }
       await pages[0].getByText(/results$/).waitFor();
       if (cat === 0) await snap(pages[0], '10-trivia-reveal');
       await tap(pages[0], /Next category|See the final/);
@@ -179,6 +189,50 @@ try {
     for (const id of g.members(r, mine)) if (id !== me) await bot({ type: 'PICK', id, cat: 0, question: 0, option: 1 });
     await snap(p, '08-trivia-votes');
     check(g.members(r, 'red').length === 6 && g.members(r, 'blue').length === 6, '12 players split 6 and 6');
+  }
+
+  if (mode === 'keyboard') {
+    // Chrome can't show a phone keyboard here, so fake what one does: the page keeps its size and the visible part shrinks.
+    const sizes = [[390, 844, 430, 0], [390, 844, 430, 160], [360, 640, 300, 60], [320, 568, 290, 0], [760, 560, 290, 40]];
+    for (const [width, height, seen, top] of sizes) {
+      const p = await phone({ width, height });
+      await p.addInitScript(() => {
+        const vv = Object.assign(new EventTarget(), { width: innerWidth, height: innerHeight, offsetTop: 0, offsetLeft: 0, scale: 1 });
+        Object.defineProperty(window, 'visualViewport', { value: vv });
+        window.keyboard = (h, t) => { vv.height = h; vv.offsetTop = t; vv.dispatchEvent(new Event('resize')); };
+      });
+      const at = `${width}x${height}, ${seen} visible, moved ${top}`;
+      const inView = async (what, loc) => {
+        const b = await loc.boundingBox();
+        check(b && b.y >= top - 1 && b.y + b.height <= top + seen + 1, `${what} is above the keyboard (${at})`);
+      };
+      await p.goto(url);
+      await tap(p, 'Host a game');
+      await p.getByLabel('Your name').fill('Nora');
+      await p.evaluate(([h, t]) => window.keyboard(h, t), [seen, top]);
+      await inView('Create room', p.getByRole('button', { name: 'Create room' }));
+      await inView('the name field', p.getByLabel('Your name'));
+      await tap(p, 'Create room');
+      code = (await p.locator('.pill').textContent()).trim();
+      await p.evaluate((h) => window.keyboard(h, 0), height);
+      await bot({ type: 'JOIN', id: 'bot', name: 'Maya' });
+      await tap(p, /^Start with 2/);
+      const box = p.locator('textarea');
+      await box.click();
+      await p.evaluate(([h, t]) => window.keyboard(h, t), [seen, top]);
+      for (let i = 0; i < 8; i++) {
+        await box.fill(`Answer ${i + 1}`);
+        const next = p.getByRole('button', { name: i < 7 ? 'Next' : 'Submit my answers' });
+        if (i === 0 || i === 2 || i === 7) { await inView(i < 7 ? 'Next' : 'Submit', next); await inView('the text box', box);
+          const [t, f] = [await box.boundingBox(), await p.locator('.foot').boundingBox()];
+          check(t.y + t.height <= f.y + 1, `the buttons don't cover the text box (${at})`);
+          await inView('the question', p.locator('label .title')); await snap(p, `${width}-${top}-q${i + 1}`); }
+        if (i % 2) await box.press('Enter'); else if (i < 7) await next.click();
+        if (i < 7) check(await box.evaluate((e) => e === document.activeElement), 'the keyboard stays up for the next question');
+      }
+      await p.context().close();
+      await remove(ref(db, `rooms-newyears/${code}`));
+    }
   }
 
   if (mode === 'solo') {

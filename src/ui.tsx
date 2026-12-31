@@ -21,12 +21,16 @@ export function Icon({ name, size = 18, color = 'currentColor' }: { name: keyof 
   return <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true"><path d={PATHS[name]} /></svg>;
 }
 
+/** Stops a tap from closing the keyboard, which would move the button away before the tap lands. */
+const keepKeyboard = (e: { preventDefault: () => void }) => e.preventDefault();
+
 export function Button({ children, onClick, kind = 'green', disabled, small, label, style }: {
   children: ReactNode; onClick: () => void; kind?: 'green' | 'white' | 'gold' | 'midnight' | 'red' | 'blue' | 'ghost' | 'glass';
   disabled?: boolean; small?: boolean; label?: string; style?: CSSProperties;
 }) {
   return (
     <button type="button" className={`btn ${kind}${small ? ' small' : ''}`} disabled={disabled} aria-label={label} style={style}
+      onMouseDown={keepKeyboard}
       onClick={() => { navigator.vibrate?.(10); onClick(); }}>
       {children}
     </button>
@@ -79,7 +83,7 @@ export function Pager({ count, index, onChange, state }: {
       {Array.from({ length: count }, (_, i) => {
         const s = state(i);
         return (
-          <button type="button" key={i} onClick={() => onChange(i)} aria-current={i === index ? 'step' : undefined}
+          <button type="button" key={i} onMouseDown={keepKeyboard} onClick={() => onChange(i)} aria-current={i === index ? 'step' : undefined}
             aria-label={`Question ${i + 1}${s.done ? ', answered' : ''}${s.bolt ? ', Supercharged' : ''}`}
             className={`dot${s.done ? ' done' : ''}${i === index ? ' on' : ''}${s.bolt ? ' bolt' : ''}`}>
             {s.bolt ? <Icon name="bolt" size={15} /> : i + 1}

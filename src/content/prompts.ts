@@ -1,21 +1,28 @@
-export interface Prompt { id: string; text: string; examples: string[] }
+/** `tip` says how to write the answer, so everyone's look alike and style doesn't give anyone away. Examples follow it exactly. */
+export interface Prompt { id: string; text: string; tip: string; examples: string[] }
+
+const TITLE = 'Just the title, capitalized. No period.';
+const WORDS = 'A few words. Capitalize the first one, no period.';
+const ONE_WORD = 'One word, capitalized. No period.';
+const SENTENCE = 'One full sentence, with a period at the end.';
+const SENTENCES = 'One or two full sentences, with periods.';
 
 /** Round 1 questions. A game uses the first eight; reorder to change the set. */
 export const PROMPTS: Prompt[] = [
-  { id: 'movie', text: 'What was your favourite movie of 2026?', examples: ['Spider-Man', 'The Odyssey', 'Toy Story 5', 'an old one you finally watched'] },
-  { id: 'song', text: 'What song did you play the most in 2026?', examples: ["Choosin' Texas", 'Man I Need', 'The Fate of Ophelia', 'check your Spotify Wrapped'] },
-  { id: 'spend', text: 'Besides rent and bills, what did you spend the most money on in 2026?', examples: ['a trip to Japan', 'Knicks tickets', 'a new couch', 'takeout'] },
-  { id: 'ate', text: 'What was the best thing you ate in 2026?', examples: ['soup dumplings in Flushing', 'a chopped cheese at 2am', "my mom's lasagna", 'pasta in Rome'] },
-  { id: 'show', text: 'What was your favourite TV show of 2026?', examples: ['The Pitt', "Widow's Bay", 'a reality show', 'an old show you rewatched'] },
-  { id: 'event', text: 'What was the best concert, game or live event you went to in 2026?', examples: ['a Knicks playoff game', 'a World Cup match', 'a Broadway show', "a friend's wedding"] },
-  { id: 'hobby', text: 'What hobby or obsession did you pick up in 2026?', examples: ['running', 'pottery', 'mahjong', 'baking sourdough', 'GTA VI'] },
-  { id: 'first', text: 'What did you do for the first time in 2026?', examples: ['ran a 10K', 'went skiing', 'flew alone', 'cooked a whole turkey'] },
-  { id: 'day', text: 'What was your best day of 2026?', examples: ['the night the Knicks won', "my sister's wedding", 'a beach day at Rockaway', 'my first day at a new job'] },
-  { id: 'place', text: 'What was the best place you went in 2026?', examples: ['Lisbon', 'a cabin upstate', 'Rockaway Beach', 'a new bar in Bushwick'] },
-  { id: 'trend', text: 'What 2026 trend did you love?', examples: ['mango sago', 'Biscoff cheesecake', 'matcha everything', 'a TikTok dance you learned'] },
-  { id: 'slang', text: 'What slang did you say the most in 2026?', examples: ['clock it', 'six seven', 'unc', 'maxxing'] },
-  { id: 'overrated', text: 'What food does everyone love that you think is overrated?', examples: ['truffle fries', 'oysters', 'matcha', 'smash burgers'] },
-  { id: 'online', text: 'What was the last thing you bought online?', examples: ['cat litter', 'running shoes', 'a phone case', 'check your Amazon orders'] },
-  { id: 'order', text: "What's your go-to drink order?", examples: ['iced oat latte', 'spicy margarita', 'Diet Coke', 'half-sweet bubble tea'] },
-  { id: 'emoji', text: "What's your most-used emoji?", examples: ['😭', '💀', '🫶', 'check your keyboard'] },
+  { id: 'movie', text: 'What was your favourite movie of 2026?', tip: TITLE, examples: ['The Odyssey', 'Toy Story 5'] },
+  { id: 'song', text: 'What song did you play the most in 2026?', tip: TITLE, examples: ['Man I Need', 'The Fate of Ophelia'] },
+  { id: 'spend', text: 'Besides rent and bills, what did you spend the most money on in 2026?', tip: WORDS, examples: ['A trip to Japan', 'Knicks tickets'] },
+  { id: 'ate', text: 'What was the best thing you ate in 2026?', tip: SENTENCE, examples: ['I had soup dumplings in Flushing.', 'My mom made her lasagna.'] },
+  { id: 'show', text: 'What was your favourite TV show of 2026?', tip: TITLE, examples: ['The Pitt', "Widow's Bay"] },
+  { id: 'event', text: 'What was the best concert, game or live event you went to in 2026?', tip: WORDS, examples: ['A Knicks playoff game', "A friend's wedding"] },
+  { id: 'hobby', text: 'What hobby or obsession did you pick up in 2026?', tip: ONE_WORD, examples: ['Pottery', 'Mahjong'] },
+  { id: 'first', text: 'What did you do for the first time in 2026?', tip: SENTENCES, examples: ['I ran a 10K. My knees still hurt.', 'I cooked a whole turkey.'] },
+  { id: 'day', text: 'What was your best day of 2026?', tip: SENTENCES, examples: ['The Knicks won. I hugged strangers.', "It was my sister's wedding."] },
+  { id: 'place', text: 'What was the best place you went in 2026?', tip: 'Just the name of the place, capitalized. No period.', examples: ['Lisbon', 'Rockaway Beach'] },
+  { id: 'trend', text: 'What 2026 trend did you love?', tip: WORDS, examples: ['Mango sago', 'Biscoff cheesecake'] },
+  { id: 'slang', text: 'What slang did you say the most in 2026?', tip: WORDS, examples: ['Clock it', 'Six seven'] },
+  { id: 'overrated', text: 'What food does everyone love that you think is overrated?', tip: WORDS, examples: ['Truffle fries', 'Smash burgers'] },
+  { id: 'online', text: 'What was the last thing you bought online?', tip: WORDS, examples: ['Cat litter', 'Running shoes'] },
+  { id: 'order', text: "What's your go-to drink order?", tip: WORDS, examples: ['Iced oat latte', 'Spicy margarita'] },
+  { id: 'emoji', text: "What's your most-used emoji?", tip: 'One emoji and nothing else.', examples: ['😭', '🫶'] },
 ];

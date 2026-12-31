@@ -26,6 +26,8 @@ h1, h2, h3, p { margin: 0; }
 .big { font-size: 23px; line-height: 1.25; font-weight: 800; text-wrap: balance; }
 .muted { color: var(--dim); }
 .examples { color: var(--dim); font-size: 17px; line-height: 1.35; text-wrap: pretty; }
+.tip { background: var(--sunk); border-radius: 14px; padding: 10px 14px; font-weight: 700; line-height: 1.35; }
+.tip b { display: block; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--midnight); }
 .hint { color: var(--dim); font-size: 14px; text-align: center; font-weight: 600; }
 .center { text-align: center; }
 
@@ -122,6 +124,11 @@ button.card { width: 100%; }
 
 .team { border: 2px solid var(--team); background: var(--glow); border-radius: 22px; padding: 14px 8px; flex: 1; min-width: 0; }
 .team h3 { text-align: center; font-size: 19px; font-weight: 900; margin-bottom: 14px; }
+.top .mid svg { vertical-align: -2px; }
+.captain { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--gold); border-radius: 18px; padding: 8px 16px; line-height: 1.3; }
+.captain svg { flex: none; }
+.captain b { font-size: 17px; font-weight: 900; }
+.captain p { font-size: 14px; font-weight: 700; }
 .score { text-align: center; }
 .score b { display: block; font-size: 42px; line-height: 1.1; font-weight: 900; font-variant-numeric: tabular-nums; }
 .rank { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
@@ -133,6 +140,32 @@ td, th { padding: 9px 4px; text-align: center; border-bottom: 1.5px solid var(--
 th:first-child, td:first-child { text-align: left; }
 tr:last-child td { border: 0; }
 .total td { font-size: 21px; font-weight: 900; }
+
+/* While typing (see keyboard.ts): fit the game or sheet in the space above the keyboard, with the buttons in view. */
+.typing #root > .app { position: fixed; top: var(--seen-top); left: 0; right: 0; height: var(--seen); min-height: 0; }
+.typing #root > .app > .body { overflow-y: auto; min-height: 0; }
+.typing #root > .app > .body > * { flex-shrink: 0; }
+.typing #root > .app > .foot { position: static; padding-bottom: 12px; }
+.typing .scrim { bottom: auto; top: var(--seen-top); height: var(--seen); }
+.typing .sheet { max-height: 100%; padding-bottom: 14px; }
+.typing .sheet form > .btn { position: sticky; bottom: 5px; }
+.short .top, .short .body > .kicker, .short .examples, .short .aside { display: none; }
+.short #root > .app > .body { gap: 6px; padding: 6px 0 2px; }
+.short .title { font-size: 18px; }
+.short .tip { padding: 4px 12px; font-size: 13px; }
+.short .tip b { display: none; }
+.short .stack { gap: 6px; margin-top: 0 !important; }
+.short .dot { max-width: 25px; font-size: 12px; }
+.short .input { padding: 8px 14px; font-size: 17px; }
+.short textarea.input { height: 58px; padding: 4px 12px; }
+.short .input.code { font-size: 24px; }
+.short .foot { gap: 6px; padding-top: 4px; }
+/* No room for two rows of buttons: keep the main one, and the numbered dots still move between questions. */
+.short .foot .row:not(:last-child) { display: none; }
+.short .btn { min-height: 44px; font-size: 16px; }
+.short .btn.ghost { min-height: 32px; }
+.short .sheet { gap: 8px; padding-top: 10px; }
+.short .sheet h2 { font-size: 20px; }
 
 .confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
 .confetti i { position: absolute; top: -20px; height: 14px; border-radius: 2px; animation: fall 3s linear 3 both; }
