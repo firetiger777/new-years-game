@@ -125,9 +125,16 @@ try {
     await pages[0].getByText('Red team wins!').waitFor();
     await snap(pages[0], '11-final');
     check(Math.round(g.teamTotal(await room(), 'red')) === 200, 'a perfect team scores 200');
-    await tap(pages[0], 'Back to the lobby');
-    await pages[3].getByText('Waiting for Nora to start').waitFor();
-    check(true, 'play again returns everyone to the lobby');
+    await pages[0].getByText('Happy New Year!').waitFor();
+    check(!(await pages[0].getByRole('button', { name: 'Back to the lobby' }).count()), 'one game only: the host has no replay button');
+    const late = await phone();
+    await late.goto(`${url}?room=${code}`);
+    await late.getByLabel('Your name').fill('Late');
+    await tap(late, 'Join game');
+    await late.getByText('That game has already started').waitFor();
+    check(true, 'latecomers cannot join');
+    r = await room();
+    check(g.members(r, 'red').length === 2 && g.members(r, 'blue').length === 2, '4 players split 2 and 2');
   }
 
   if (mode === 'twelve') {

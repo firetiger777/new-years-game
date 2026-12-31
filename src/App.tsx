@@ -8,6 +8,9 @@ import { PROMPTS } from './content/prompts';
 import { CATEGORIES, category } from './content/trivia';
 import { Avatar, Button, Confetti, Icon, Pager, Sheet, TEAM, nameOf, seat } from './ui';
 
+/** One game per room this year. Set to true to let the host go back to the lobby after the final result. */
+const REPLAY: boolean = false;
+
 interface P { room: Room; me: string }
 const promptOf = (room: Room, i: number) => PROMPTS.find((p) => p.id === room.settings.prompts[i]) ?? PROMPTS[i];
 const amHost = ({ room, me }: P) => actingHost(room) === me;
@@ -617,7 +620,7 @@ function Final({ room, me }: P) {
         )}
       </main>
       <Foot>
-        {amHost({ room, me }) ? <Button onClick={() => dispatch({ type: 'AGAIN', by: me })}>Back to the lobby</Button> : <p className="hint">Happy New Year!</p>}
+        {REPLAY && amHost({ room, me }) ? <Button onClick={() => dispatch({ type: 'AGAIN', by: me })}>Back to the lobby</Button> : <p className="hint">Happy New Year!</p>}
       </Foot>
     </>
   );

@@ -9,7 +9,7 @@ Correct answers are worth 10 points, the Supercharged one is worth 20, and the f
 
 ## Editing
 - Round 1 questions: `src/content/prompts.ts` (a game uses the first eight)
-- Trivia (spoilers): packed in `src/content/trivia.pack.ts` by `node tools/pack-trivia.mjs <folder>`
+- Trivia (samples for now, not the real set): packed in `src/content/trivia.pack.ts` by `node tools/pack-trivia.mjs <folder>`
 - Rules and scoring: `src/game.ts`
 
 ## Running
